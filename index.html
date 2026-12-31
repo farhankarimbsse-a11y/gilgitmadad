@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GilgitMadad</title>
+<meta name="claude:search" content="A demo of a mobile-first local help website for Gilgit-Baltistan with road status, news, blood donor search, and lost and found boards. Includes a post form and an admin approval screen, in Roman Urdu, Urdu and English.">
+<style>
+:root{color-scheme:light;--bg:#eef3f4;--card:#fff;--ink:#10252e;--mute:#566d77;--line:#d8e3e6;--soft:#dcf0f1;--accent:#0b6b74;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b161b;--card:#13242c;--ink:#eaf3f5;--mute:#9bb1ba;--line:#24404b;--soft:#163c45;--accent:#5fd0d6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b161b;--card:#13242c;--ink:#eaf3f5;--mute:#9bb1ba;--line:#24404b;--soft:#163c45;--accent:#5fd0d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;padding-bottom:90px}
+header,main{max-width:640px;margin:auto;padding:12px 14px}
+header{display:flex;align-items:center;gap:10px;max-width:none;padding-inline:max(14px,calc(50% - 306px));background:#0c3f57;color:#fff;border-bottom:4px solid #2bb3bb}
+.logo{display:flex}.logo path{fill:#fff}h1{flex:1;margin:0;font-size:1.35rem}h2{font-size:1.1rem;margin:16px 0 8px}
+button,input,select,textarea{font:inherit;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)}
+header select{width:auto;min-height:42px}button{font-weight:700;cursor:pointer}
+button.main,a.call{background:#0b6b74;border-color:#0b6b74;color:#fff}
+input,select,textarea{margin-bottom:10px}
+.stories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stories button{padding:10px 2px;font-size:.8rem}.stories i{display:block;color:var(--accent)}.stories svg{width:30px;height:30px}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+article h2{margin:6px 0}article img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:8px 0}
+.by{display:flex;gap:10px;align-items:center;margin-bottom:8px;line-height:1.3}.av{width:42px;height:42px;flex:none;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.tag{display:inline-block;padding:1px 10px;border-radius:6px;font-size:.85rem;font-weight:700;margin:0 4px 4px 0}
+.y{background:#ffd34e;color:#2b2200}.g{background:#13764a;color:#fff}.r{background:#b3261e;color:#fff}.o{background:#6b7478;color:#fff}
+small{color:var(--mute)}a.call{display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:700}
+.note{border-left:4px solid #e8892b;background:var(--card);padding:6px 12px;font-size:.85rem;border-radius:6px}
+.act{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.act button{width:auto;min-height:36px;border:0;background:none;padding:0}.act button svg{fill:none}.act button.liked{color:#c62f45}.act button.liked svg{fill:currentColor}.act a{color:var(--ink);display:flex}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;min-width:0;border:0;background:none;font-size:.7rem;line-height:1.3;padding:4px 0;color:var(--mute)}nav button span{display:block}nav button svg{display:block;margin:auto}
+nav button.on{background:var(--soft);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e8892b;outline-offset:2px}
+.stories{grid-template-columns:repeat(3,1fr)}a.big{margin-bottom:10px;font-size:1.15rem;padding:16px}
+.chips{display:flex;gap:6px;margin-bottom:10px}.chips button{min-height:44px;padding:4px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header><span class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32"><path fill="#35681f" d="M2 26L12 8l5 9 4-6 9 15z"/></svg></span><h1>GilgitMadad</h1><select id="lang" aria-label="Language"><option value="1">اردو</option><option value="2">English</option></select></header>
+<nav id="nav"></nav>
+<main><p class="note" id="demo"></p><div id="view"></div></main>
+<script>
+const T={sos:['','ایمرجنسی','Emergency'],mosam:['','موسم','Weather'],home:['Home','ہوم','Home'],road:['Sarak','سڑک','Roads'],news:['Khabrein','خبریں','News'],blood:['Khoon','خون','Blood'],lost:['Gumshuda','گمشدہ','Lost & Found'],admin:['Admin','ایڈمن','Admin'],
+demo:['Demo: data sirf isi phone mein save hota hai. "Namuna" posts asli khabar nahi.','ڈیمو: ڈیٹا صرف اسی فون میں محفوظ ہوتا ہے۔ "نمونہ" پوسٹس اصلی خبر نہیں۔','Demo: data is saved on this phone only. "Sample" posts are not real news.'],
+top:['Aaj ki ahem tasdeeq shuda khabrein','آج کی اہم تصدیق شدہ خبریں',"Today's top verified news"],none:['Abhi kuch nahi.','ابھی کچھ نہیں۔','Nothing here yet.'],
+add:['Nayi post likhein','نئی پوسٹ لکھیں','Add a post'],place:['Jagah','جگہ','Place'],details:['Tafseel','تفصیل','Details'],source:['Source (kis ne bataya)','ذریعہ','Source'],name:['Naam','نام','Name'],mobile:['Mobile (03XXXXXXXXX)','موبائل','Mobile (03XXXXXXXXX)'],photo:['Photo','تصویر','Photo'],send:['Post karein','پوسٹ کریں','Post'],
+nv:['Abhi tasdeeq nahi','ابھی تصدیق نہیں','Not Verified Yet'],v:['Tasdeeq shuda','تصدیق شدہ','Verified'],old:['Purani khabar','پرانی خبر','Old news'],here:['Main wahan hoon, ye sach hai','میں وہاں ہوں، یہ سچ ہے','I am there, this is true'],
+open:['Khuli','کھلی','Open'],closed:['Band','بند','Closed'],landslide:['Landslide','لینڈ سلائیڈ','Landslide'],snow:['Barf','برف باری','Snowfall'],trust:['Bharosemand shakhs','قابلِ اعتماد شخص','Trusted Person'],
+min:['minute pehle','منٹ پہلے','minutes ago'],search:['Talash','تلاش','Search'],all:['Sab','سب','All'],donor:['Donor ban jayein','عطیہ دہندہ بنیں','Become a donor'],call:['Call karein','کال کریں','Call'],
+lostw:['Gum hua','گم ہوا','Lost'],found:['Mila','ملا','Found'],cnic:['CNIC ka number aur chehra photo mein chhupa dein. Number sab ko nazar aayega.','تصویر میں شناختی کارڈ نمبر اور چہرہ چھپا دیں۔ موبائل نمبر سب کو نظر آئے گا۔','Hide the CNIC number and face in photos. Your mobile number will be public.'],
+bad:['Sahi mobile number likhein.','درست موبائل نمبر لکھیں۔','Enter a valid mobile number.'],need:['Sab khane bharein.','تمام خانے پُر کریں۔','Fill in all fields.'],nophoto:['Sarak ki post ke liye photo zaroori hai.','سڑک کی پوسٹ کے لیے تصویر ضروری ہے۔','A road post needs a photo.'],ban:['Ye number band hai.','یہ نمبر بند ہے۔','This number is banned.'],dup:['Is number se pehle tasdeeq ho chuki.','اس نمبر سے پہلے تصدیق ہو چکی۔','This number already confirmed.'],full:['Phone ki jagah bhar gayi, save nahi hua.','جگہ بھر گئی، محفوظ نہیں ہوا۔','Storage is full; not saved.']};
+let L=1,page='home',area='',group='',db={posts:[],bans:[],trust:[],queue:[]};
+const I=Object.fromEntries(Object.entries({sos:'M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z',mosam:'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.500 4.500 0 0 0 1 9z',home:'M3 11l9-8 9 8M5 10v10h14V10',road:'M7 3L3 21M17 3l4 18M12 4v3m0 4v3m0 4v3',news:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5',blood:'M12 3s7 7.500 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z',lost:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'}).map(([k,d])=>[k,`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`]));
+const $=id=>document.getElementById(id),t=k=>T[k][L],KEY='gilgitmadad';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const phone=s=>{s=String(s||'').replace(/[\s-]/g,'').replace(/^\+92/,'0');return /^03\d{9}$/.test(s)?s:''};
+try{db=JSON.parse(localStorage.getItem(KEY))||null}catch(e){db=null}
+if(!db){const now=Date.now();db={bans:[],trust:[],queue:[],posts:[
+{id:1,board:'road',place:'Sample: KKH, Hunza',status:'open',text:'',source:'Sample',at:now-12e5,votes:['a','b']},
+{id:2,board:'news',place:'Sample news',text:'This is only an example.',source:'Sample',at:now,votes:[],ok:true}]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
+const verified=p=>p.ok||p.votes.length>=2,expired=p=>p.board=='road'&&Date.now()-p.at>108e5;
+const ago=a=>{const m=Math.floor((Date.now()-a)/6e4);return m<60?m+' '+t('min'):new Date(a).toLocaleString('en-PK',{dateStyle:'medium',timeStyle:'short'})};
+function card(p){
+ const b=p.board,road=b=='road';
+ const who=(b=='blood'?p.text:p.source)||['','عوامی پوسٹ','Public post'][L];
+ let h=`<article><div class="by"><b class="av">${esc([...who][0])}</b><div><b dir="auto">${esc(who)}</b><br><small>${ago(p.at)}</small></div></div>`;
+ if(p.photo&&/^data:image\//.test(p.photo))h+=`<img src="${esc(p.photo)}" alt="${esc(p.place)}">`;
+ h+=`<div class="act"><button data-like="${p.id}" class="${p.liked?'liked':''}" aria-label="Like" aria-pressed="${!!p.liked}"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 20S3 14.5 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 14.5 12 20 12 20z"/></svg></button><a href="https://wa.me/?text=${encodeURIComponent(p.place+' '+(p.lines?p.lines[L]:p.text||''))}" target="_blank" rel="noopener" aria-label="Share"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M22 3L2 10l8 3 3 8zM10 13l12-10"/></svg></a></div>`;
+ if(road)h+=`<span class="tag ${p.status=='open'?'g':'r'}">${t(p.status)}</span>`;
+ if(road||b=='news')h+=expired(p)?`<span class="tag o">${t('old')}</span>`:`<span class="tag ${verified(p)?'g':'y'}">${t(verified(p)?'v':'nv')}</span>`;
+ if(b=='lost')h+=`<span class="tag y">${t(p.kind=='found'?'found':'lostw')}</span>`;
+ if(b=='blood')h+=`<span class="tag r">${esc(p.group)}</span>`;
+ if(db.trust.includes(p.mobile))h+=`<span class="tag g">★ ${t('trust')}</span>`;
+ h+=`<h2>${esc(p.place)}</h2>`;
+ if(p.lines)h+=`<p dir="auto">${esc(p.lines[L]).replace(/\n/g,'<br>')}</p>`;else if(p.text&&b!='blood')h+=`<p dir="auto">${esc(p.text)}</p>`;
+ 
+ 
+ if(road&&!expired(p)&&!verified(p))h+=`<button data-vote="${p.id}">${t('here')} (${p.votes.length}/2)</button>`;
+ if(road&&p.status!='open')h+=`<button data-now="${p.id}">${['','اب کھل گئی؟ تصویر کے ساتھ بتائیں','Open now? Report with a photo'][L]}</button>`;
+ if((b=='blood'||b=='lost')&&p.mobile)h+=`<a class="call" href="tel:${esc(p.mobile)}">${t('call')} ${esc(p.mobile)}</a>`;
+ return h+'</article>'}
+const inp=(id,k)=>`<input id="${id}" placeholder="${t(k)}" aria-label="${t(k)}">`;
+const sel=(id,vals,first)=>`<select id="${id}">${first?`<option value="">${first}</option>`:''}${vals.map(v=>`<option value="${v}">${T[v]?t(v):v}</option>`).join('')}</select>`;
+const GR=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+function form(){
+ const b=page;let h=`<h2>${t(b=='blood'?'donor':'add')}</h2>`;
+ if(b=='road')h+=sel('route',Object.keys(R),['','راستہ','Route'][L])+sel('status',['open','closed','landslide','snow']);
+ if(b=='lost')h+=sel('kind',['lostw','found'])+`<p class="note">${t('cnic')}</p>`;
+ if(b=='blood')h+=inp('name','name')+sel('group',GR)+inp('place','place');else h+=inp('place','place')+`<textarea id="text" placeholder="${t('details')}"></textarea>`;
+ if(b=='road')h+=inp('source','source');
+ h+=inp('mobile','mobile');
+ if(b!='blood')h+=`<label>${t('photo')}<input id="photo" type="file" accept="image/*"></label>`;
+ return h+`<button class="main" id="send">${t('send')}</button><p id="msg" role="alert"></p>`}
+let route='';const R={KKH:/kkh|قراقرم/i,Hunza:/hunza|ہنزہ/i,Skardu:/skardu|سکردو/i,Chilas:/chilas|چلاس/i};
+function list(){
+ let a=db.posts.filter(p=>page=='home'||p.board==page).sort((x,y)=>y.at-x.at);
+ if(page=='blood')a=a.filter(p=>(!group||p.group==group)&&p.place.toLowerCase().includes(area.toLowerCase()));
+ else if(area)a=a.filter(p=>(p.place+' '+(p.text||'')).toLowerCase().includes(area.toLowerCase()));
+ if(page=='road'&&route)a=a.filter(p=>R[route].test([p.route,p.place,p.text,p.raw].join(' ')));
+ $('list').innerHTML=a.map(card).join('')||`<p>${t('none')}</p>`}
+function render(){
+ document.documentElement.dir=L==1?'rtl':'ltr';
+ $('demo').textContent=t('demo');
+ $('nav').innerHTML=['home','road','news','blood','lost','admin'].map(k=>`<button data-go="${k}" class="${k==page?'on':''}"><span aria-hidden="true">${I[k]}</span>${t(k)}</button>`).join('');
+ const v=$('view');
+ if(page=='home'){
+  v.innerHTML='<div class="stories">'+['road','news','blood','lost','sos','mosam'].map(k=>`<button data-go="${k}"><i>${I[k]}</i>${t(k)}</button>`).join('')+'</div><div id="list"></div>';
+  list()}
+ else if(page=='sos')v.innerHTML=`<h2>${t('sos')}</h2>`+[['15','Police','پولیس'],['1122','Rescue 1122','ریسکیو 1122'],['05811-1422','Tourist Police Gilgit','ٹورسٹ پولیس گلگت'],['05813-1122','Rescue Hunza','ریسکیو ہنزہ'],['05815-1122','Rescue Skardu','ریسکیو سکردو']].map(x=>`<a class="call big" href="tel:${x[0].replace('-','')}">${x[L==1?2:1]}: <bdi>${x[0]}</bdi></a>`).join('');
+ else if(page=='mosam')v.innerHTML=`<h2>${t('mosam')}</h2><p class="note">${['',"محکمہ موسمیات کی ویب سائٹ کھلے گی۔ پیش گوئی ماڈل پر مبنی ہے، سفر سے پہلے سڑک بھی چیک کریں۔",'Opens the Met Department website. Forecasts are model output; check the road too before travelling.'][L]}</p>`+[['gilgit','Gilgit','گلگت'],['hunza','Hunza','ہنزہ'],['skardu','Skardu','سکردو']].map(x=>`<a class="call big" href="https://ffd.pmd.gov.pk/weather/${x[0]}" target="_blank" rel="noopener">${x[L==1?2:1]}</a>`).join('');
+ else if(page=='admin')admin(v);
+ else{
+  v.innerHTML=(page=='road'?'<div class="chips">'+['',...Object.keys(R)].map(k=>`<button data-route="${k}" class="${k==route?'main':''}">${k||t('all')}</button>`).join('')+'</div>':'')+(page=='blood'?sel('fg',GR,t('all')):'')+inp('q','search')+'<div id="list"></div>'+(page=='news'?'':form());
+  $('q').value=area;$('q').oninput=e=>{area=e.target.value;list()};
+  if($('fg')){$('fg').value=group;$('fg').onchange=e=>{group=e.target.value;list()}}
+  if($('send'))$('send').onclick=send;
+  list()}
+}
+const shrink=f=>new Promise((ok,no)=>{const i=new Image(),r=new FileReader();r.onload=()=>i.src=r.result;r.onerror=i.onerror=no;i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};r.readAsDataURL(f)});
+async function send(){
+ const g=id=>$(id)?$(id).value.trim():'',say=k=>$('msg').textContent=t(k),m=phone(g('mobile')),f=$('photo')&&$('photo').files[0];
+ if(!m)return say('bad');
+ if(db.bans.includes(m))return say('ban');
+ if(!g('place')||(page=='blood'&&!g('name'))||(page=='road'&&!g('source')))return say('need');
+ if(page=='road'&&!f)return say('nophoto');
+ const p={id:Date.now(),board:page,at:Date.now(),votes:[],mobile:m,place:g('place'),text:g('text'),source:g('source'),status:page=='road'?g('status'):'',route:g('route'),kind:g('kind'),group:g('group')};
+ if(page=='blood')p.text=g('name');
+ try{if(f)p.photo=await shrink(f)}catch(e){return say('need')}
+ db.posts.push(p);
+ if(!save()){db.posts.pop();return say('full')}
+ render()}
+const cat=s=>/sarak|road|kkh|landslide|snow|barf|سڑک/i.test(s)?'road':'news';
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function admin(v){
+ v.innerHTML=`<h2>Team news</h2><textarea id="raw" placeholder="Raw news"></textarea><input id="src" placeholder="Source"><label>${t('photo')}<input id="nimg" type="file" accept="image/*"></label><button id="queue">Add to queue</button><p id="msg" role="alert"></p>`+
+ db.queue.map(q=>`<article data-q="${q.id}"><span class="tag y">${t(q.cat)}</span><p dir="auto">${esc(q.raw)}</p><small>${esc(q.src)}</small>${q.photo?`<img src="${esc(q.photo)}" alt="">`:''}${['اردو','English'].map(n=>`<textarea dir="auto" placeholder="${n} (2 lines)"></textarea>`).join('')}<button class="main" data-pub="${q.id}">Publish</button></article>`).join('')+
+ `<h2>Numbers</h2><input id="num" placeholder="${t('mobile')}"><button data-ban="bans">Ban forever</button> <button data-ban="trust">Make Trusted Person</button>`+
+ db.posts.filter(p=>p.mobile).map(p=>`<article>${esc(p.place)}<br><small>${esc(p.mobile)}</small><button data-del="${p.id}">Delete post</button></article>`).join('');
+ $('queue').onclick=async()=>{const raw=$('raw').value.trim(),src=$('src').value.trim();
+  if(!raw||!src)return $('msg').textContent=t('need');
+  if(db.queue.some(q=>norm(q.raw)==norm(raw))||db.posts.some(p=>p.raw&&norm(p.raw)==norm(raw)))return $('msg').textContent='Duplicate news';
+  let photo='';const f=$('nimg').files[0];
+  try{if(f)photo=await shrink(f)}catch(e){return $('msg').textContent='This photo did not open. Choose another.'}
+  db.queue.push({id:Date.now(),raw,src,photo,cat:cat(raw)});
+  if(!save()){db.queue.pop();return $('msg').textContent=t('full')}
+  render()}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.route!==undefined){route=d.route;document.querySelectorAll('[data-route]').forEach(x=>x.className=x.dataset.route==route?'main':'');list()}
+ else if(d.now){const p=db.posts.find(x=>x.id==d.now);page='road';area=route='';render();$('place').value=p.place;$('route').value=p.route||'';$('status').value='open';$('send').scrollIntoView({block:'end'})}
+ else if(d.like){const p=db.posts.find(x=>x.id==d.like);p.liked=!p.liked;save();list()}
+ else if(d.go){page=d.go;area=group='';render();if(d.new)$('send').scrollIntoView({block:'end'});else scrollTo(0,0)}
+ else if(d.vote){
+  const p=db.posts.find(x=>x.id==d.vote);let box=b.nextElementSibling;
+  if(!box){b.insertAdjacentHTML('afterend',`<div>${inp('vm','mobile')}<small></small></div>`);return}
+  const m=phone(box.querySelector('input').value),say=k=>box.querySelector('small').textContent=t(k);
+  if(!m)return say('bad');if(db.bans.includes(m))return say('ban');
+  if(m==p.mobile||p.votes.includes(m))return say('dup');
+  p.votes.push(m);save();list()}
+ else if(d.pub){
+  const q=db.queue.find(x=>x.id==d.pub),lines=[...b.parentElement.querySelectorAll('textarea')].map(x=>x.value.trim());
+  if(lines.some(x=>!x)){$('msg').textContent=t('need');$('msg').scrollIntoView();return}
+  lines.unshift('');
+  db.posts.push({id:q.id,board:q.cat,place:q.cat=='road'?'Road update':'News',status:q.cat=='road'?(/band|closed|block|landslide|بند/i.test(q.raw)?'closed':'open'):'',lines,raw:q.raw,photo:q.photo,source:q.src,at:Date.now(),votes:[],ok:true});
+  db.queue=db.queue.filter(x=>x!=q);save();render()}
+ else if(d.ban){
+  const m=phone($('num').value);if(!m){$('num').value='';return}
+  if(!db[d.ban].includes(m))db[d.ban].push(m);
+  if(d.ban=='bans')db.posts=db.posts.filter(p=>p.mobile!=m);
+  save();render()}
+ else if(d.del){db.posts=db.posts.filter(p=>p.id!=d.del);save();render()}
+});
+$('lang').onchange=e=>{L=+e.target.value;render()};
+render();
+</script>
+</body>
+</html>
